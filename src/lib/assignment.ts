@@ -257,7 +257,7 @@ export function runAssignment(input: AssignmentInput): AssignmentResult {
     teams.push({
       id: i + 1,
       leader,
-      subLeader: null,
+      subLeaders: [],  // 조당 2명의 부조장
       members: leader ? [leader] : [],
     });
   }
@@ -271,23 +271,23 @@ export function runAssignment(input: AssignmentInput): AssignmentResult {
       if (team && canAssignToTeam(team, member, couples)) {
         team.members.push(member);
         manuallyAssigned.add(member.id);
-        // If this is a sub-leader, set as team's sub-leader
-        if (member.isSubLeader && !team.subLeader) {
-          team.subLeader = member;
+        // If this is a sub-leader and team has less than 2 sub-leaders, add to sub-leaders
+        if (member.isSubLeader && team.subLeaders.length < 2) {
+          team.subLeaders.push(member);
         }
       }
     }
   }
 
-  // Step 3: Assign remaining sub-leaders who weren't manually placed
+  // Step 3: Assign remaining sub-leaders who weren't manually placed (2명씩 배치)
   const subLeaders = members.filter((m) => m.isSubLeader && !m.isLeader && !manuallyAssigned.has(m.id));
 
   for (const subLeader of subLeaders) {
-    // Find a team without a sub-leader
-    const teamWithoutSubLeader = teams.find(t => !t.subLeader && canAssignToTeam(t, subLeader, couples));
-    if (teamWithoutSubLeader) {
-      teamWithoutSubLeader.subLeader = subLeader;
-      teamWithoutSubLeader.members.push(subLeader);
+    // Find a team with less than 2 sub-leaders
+    const teamNeedingSubLeader = teams.find(t => t.subLeaders.length < 2 && canAssignToTeam(t, subLeader, couples));
+    if (teamNeedingSubLeader) {
+      teamNeedingSubLeader.subLeaders.push(subLeader);
+      teamNeedingSubLeader.members.push(subLeader);
       manuallyAssigned.add(subLeader.id);
     }
   }

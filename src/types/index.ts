@@ -27,7 +27,7 @@ export interface MustTogether {
 export interface Team {
   id: number;
   leader: Member | null;
-  subLeader: Member | null;
+  subLeaders: Member[];  // 조당 2명의 부조장
   members: Member[];
 }
 

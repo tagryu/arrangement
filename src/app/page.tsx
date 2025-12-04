@@ -64,8 +64,9 @@ export default function Home() {
     if (!member) return;
 
     const currentSubLeaders = members.filter((m) => m.isSubLeader);
-    if (!member.isSubLeader && currentSubLeaders.length >= TOTAL_TEAMS) {
-      alert(`부조장은 ${TOTAL_TEAMS}명까지만 선택 가능합니다.`);
+    // 부조장은 조당 2명씩 = 40명
+    if (!member.isSubLeader && currentSubLeaders.length >= TOTAL_TEAMS * 2) {
+      alert(`부조장은 ${TOTAL_TEAMS * 2}명까지만 선택 가능합니다.`);
       return;
     }
 
@@ -120,7 +121,7 @@ export default function Home() {
     setManualAssignMember(null);
   };
 
-  // 부조장 자동 배치: 클릭하면 빈 조에 순서대로 배치
+  // 부조장 자동 배치: 클릭하면 2명 미만인 조에 순서대로 배치
   const handleSubLeaderAutoAssign = (memberId: string) => {
     const member = members.find((m) => m.id === memberId);
     if (!member || !member.isSubLeader) {
@@ -128,17 +129,17 @@ export default function Home() {
       return;
     }
 
-    // 부조장이 없는 첫 번째 조 찾기
+    // 부조장이 2명 미만인 첫 번째 조 찾기
     for (let i = 1; i <= TOTAL_TEAMS; i++) {
-      const teamHasSubLeader = members.some(
+      const subLeadersInTeam = members.filter(
         (m) => m.isSubLeader && m.assignedTeam === i
-      );
-      if (!teamHasSubLeader) {
+      ).length;
+      if (subLeadersInTeam < 2) {
         updateMember(memberId, { assignedTeam: i });
         return;
       }
     }
-    // 모든 조에 부조장이 있으면 일반 선택 모드
+    // 모든 조에 부조장이 2명씩 있으면 일반 선택 모드
     setManualAssignMember(memberId);
   };
 
@@ -222,7 +223,7 @@ export default function Home() {
           <h2 className="text-xl font-semibold mb-4">Step 2: 조장/부조장 설정</h2>
           <div className="mb-4 flex gap-4">
             <span className="bg-blue-100 px-3 py-1 rounded">조장: {leaderCount}/{TOTAL_TEAMS}</span>
-            <span className="bg-purple-100 px-3 py-1 rounded">부조장: {subLeaderCount}/{TOTAL_TEAMS}</span>
+            <span className="bg-purple-100 px-3 py-1 rounded">부조장: {subLeaderCount}/{TOTAL_TEAMS * 2}</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse border">
@@ -414,7 +415,7 @@ export default function Home() {
                 {Array.from({ length: TOTAL_TEAMS }, (_, i) => i + 1).map((teamNum) => {
                   const leader = members.find((m) => m.isLeader &&
                     (members.filter(m => m.isLeader).indexOf(m) + 1) === teamNum);
-                  const subLeader = members.find((m) => m.isSubLeader && m.assignedTeam === teamNum);
+                  const subLeaders = members.filter((m) => m.isSubLeader && m.assignedTeam === teamNum);
                   const assigned = members.filter((m) => m.assignedTeam === teamNum && !m.isLeader && !m.isSubLeader);
 
                   return (
@@ -423,16 +424,16 @@ export default function Home() {
                       onClick={() => manualAssignMember && handleManualAssign(teamNum)}
                       className={`p-2 border rounded w-[calc(25%-0.5rem)] ${manualAssignMember ? 'cursor-pointer hover:bg-blue-50' : ''}`}
                     >
-                      <div className="font-bold text-center border-b mb-1">{teamNum}조</div>
+                      <div className="font-bold text-center border-b mb-1">{teamNum}조 <span className="text-xs font-normal text-gray-400">({subLeaders.length}/2)</span></div>
                       {leader && (
                         <div className={`text-xs rounded px-1 mb-1 border-2 border-yellow-500 ${leader.gender === '남' ? 'bg-blue-100' : 'bg-pink-100'}`}>{leader.name} ★</div>
                       )}
-                      {subLeader && (
-                        <div className={`text-xs rounded px-1 mb-1 flex justify-between items-center border-2 border-purple-500 ${subLeader.gender === '남' ? 'bg-blue-100' : 'bg-pink-100'}`}>
+                      {subLeaders.map((subLeader) => (
+                        <div key={subLeader.id} className={`text-xs rounded px-1 mb-1 flex justify-between items-center border-2 border-purple-500 ${subLeader.gender === '남' ? 'bg-blue-100' : 'bg-pink-100'}`}>
                           <span>{subLeader.name} ◆</span>
                           <button onClick={(e) => { e.stopPropagation(); clearManualAssignment(subLeader.id); }} className="text-red-500">×</button>
                         </div>
-                      )}
+                      ))}
                       {assigned.map((m) => (
                         <div key={m.id} className={`text-xs flex justify-between items-center rounded px-1 mb-1 ${m.gender === '남' ? 'bg-blue-100' : 'bg-pink-100'}`}>
                           <span>{m.name}</span>
