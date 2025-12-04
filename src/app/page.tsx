@@ -411,7 +411,7 @@ export default function Home() {
             {/* Team Slots */}
             <div>
               <h3 className="font-semibold mb-2">조 슬롯 (클릭하여 배치)</h3>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-4 gap-2">
                 {Array.from({ length: TOTAL_TEAMS }, (_, i) => i + 1).map((teamNum) => {
                   const leader = members.find((m) => m.isLeader &&
                     (members.filter(m => m.isLeader).indexOf(m) + 1) === teamNum);
@@ -422,7 +422,7 @@ export default function Home() {
                     <div
                       key={teamNum}
                       onClick={() => manualAssignMember && handleManualAssign(teamNum)}
-                      className={`p-2 border rounded w-[calc(25%-0.5rem)] ${manualAssignMember ? 'cursor-pointer hover:bg-blue-50' : ''}`}
+                      className={`p-2 border rounded min-h-[80px] ${manualAssignMember ? 'cursor-pointer hover:bg-blue-50' : ''}`}
                     >
                       <div className="font-bold text-center border-b mb-1">{teamNum}조 <span className="text-xs font-normal text-gray-400">({subLeaders.length}/2)</span></div>
                       {leader && (
